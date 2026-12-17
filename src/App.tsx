@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { MILESTONES_DATA } from './data/milestones';
 import { VoiceTestimonyProfile } from './data/voicesAndFarm';
 import { MilestoneMedia } from './types/timeline';
@@ -7,7 +7,6 @@ import { HeroSection } from './components/HeroSection';
 import { FilterBar, FilterCategoryOption } from './components/FilterBar';
 import { TimelineSection } from './components/TimelineSection';
 import { MilestoneDetailPanel } from './components/MilestoneDetailPanel';
-import { TimeRangeControl } from './components/TimeRangeControl';
 import { InstitutionSection } from './components/InstitutionSection';
 import { FullStoryModal } from './components/FullStoryModal';
 import { MediaLightboxModal } from './components/MediaLightboxModal';
@@ -15,23 +14,18 @@ import {
   AudioPlayerDock,
   ActiveAudioPlayback,
 } from './components/AudioPlayerDock';
+import './history.css';
+
+const sortedMilestones = [...MILESTONES_DATA].sort((a, b) => a.year - b.year);
+const minYear = Math.min(...sortedMilestones.map((m) => m.years[0]));
+const maxYear = Math.max(...sortedMilestones.map((m) => m.years[1]));
+const availableSedes = [...new Set(sortedMilestones.flatMap((m) => m.sedes))];
+
+function normalize(text: string) {
+  return text.toLocaleLowerCase('es').normalize('NFD').replace(/\p{M}/gu, '');
+}
 
 export function App() {
-  // Ordenar hitos cronológicamente por año
-  const sortedMilestones = useMemo(
-    () => [...MILESTONES_DATA].sort((a, b) => a.year - b.year),
-    []
-  );
-
-  const minYear = useMemo(
-    () => Math.min(...sortedMilestones.map((m) => m.year)),
-    [sortedMilestones]
-  );
-  const maxYear = useMemo(
-    () => Math.max(...sortedMilestones.map((m) => m.year)),
-    [sortedMilestones]
-  );
-
   // Estados de filtrado y búsqueda
   const [selectedCategory, setSelectedCategory] =
     useState<FilterCategoryOption>('Todos');
@@ -40,13 +34,22 @@ export function App() {
   const [rangeStart, setRangeStart] = useState<number>(minYear);
   const [rangeEnd, setRangeEnd] = useState<number>(maxYear);
 
-  // Hito seleccionado (por defecto el hito central de 1997 "Nuevos caminos para aprender")
   const [selectedMilestoneId, setSelectedMilestoneId] = useState<string | null>(
-    'hito-1997-traslado-la-una'
+    sortedMilestones[0].id
   );
 
   // Navegación de secciones del encabezado
   const [activeSection, setActiveSection] = useState<NavSectionId>('historia');
+
+  useEffect(() => {
+    const institution = document.getElementById('la-institucion');
+    if (!institution) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setActiveSection(entry.isIntersecting ? 'institucion' : 'historia');
+    }, { rootMargin: '0px 0px -60% 0px' });
+    observer.observe(institution);
+    return () => observer.disconnect();
+  }, []);
 
   // Estado global del reproductor de archivo oral (grabaciones originales + marcas de tiempo)
   const [activePlayback, setActivePlayback] =
@@ -66,65 +69,26 @@ export function App() {
     index: 0,
   });
 
-  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const storyTrigger = useRef<HTMLElement | null>(null);
+  const imageTrigger = useRef<HTMLElement | null>(null);
 
-  // Lista única de sedes para el selector
-  const availableSedes = useMemo(() => {
-    const set = new Set<string>();
-    sortedMilestones.forEach((m) => m.sedes.forEach((s) => set.add(s)));
-    return Array.from(set);
-  }, [sortedMilestones]);
-
-  // Filtrado sincronizado de hitos (categoría + sede + buscador + rango de años)
   const visibleMilestones = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
+    const query = normalize(searchQuery.trim());
+    const year = /^\d{4}$/.test(query) ? Number(query) : null;
     return sortedMilestones.filter((m) => {
-      if (selectedCategory !== 'Todos' && m.category !== selectedCategory) {
-        return false;
-      }
-      if (
-        selectedSede !== 'Todas las sedes' &&
-        !m.sedes.includes(selectedSede)
-      ) {
-        return false;
-      }
-      if (m.year < rangeStart || m.year > rangeEnd) {
-        return false;
-      }
-      if (query) {
-        const matchesTitle =
-          m.title.toLowerCase().includes(query) ||
-          m.shortTitle.toLowerCase().includes(query);
-        const matchesDescription =
-          m.summary.toLowerCase().includes(query) ||
-          m.fullDescription.some((p) => p.toLowerCase().includes(query)) ||
-          m.keyFacts.some((k) => k.toLowerCase().includes(query)) ||
-          m.testimonies.some(
-            (t) =>
-              t.quote.toLowerCase().includes(query) ||
-              t.authorRole.toLowerCase().includes(query)
-          );
-        const matchesYear =
-          String(m.year).includes(query) ||
-          m.periodLabel.toLowerCase().includes(query);
-        const matchesSede = m.sedes.some((s) =>
-          s.toLowerCase().includes(query)
-        );
-        return (
-          matchesTitle || matchesDescription || matchesYear || matchesSede
-        );
-      }
-      return true;
+      if (selectedCategory !== 'Todos' && m.category !== selectedCategory) return false;
+      if (selectedSede !== 'Todas las sedes' && !m.sedes.includes(selectedSede)) return false;
+      const [start, end] = m.years;
+      if (end < rangeStart || start > rangeEnd) return false;
+      if (!query) return true;
+      if (year !== null) return year >= start && year <= end;
+      return [
+        m.title, m.shortTitle, m.headline, m.intro, m.summary, m.periodLabel, m.category,
+        ...m.sedes, ...m.fullDescription, ...m.keyFacts,
+        ...m.testimonies.flatMap((t) => [t.quote, t.authorRole]),
+      ].some((text) => normalize(text).includes(query));
     });
-  }, [
-    sortedMilestones,
-    selectedCategory,
-    selectedSede,
-    rangeStart,
-    rangeEnd,
-    searchQuery,
-  ]);
+  }, [selectedCategory, selectedSede, rangeStart, rangeEnd, searchQuery]);
 
   // Sincronización automática: si un filtro oculta el evento seleccionado, selecciona el primero disponible
   useEffect(() => {
@@ -175,16 +139,15 @@ export function App() {
     setSearchQuery('');
     setRangeStart(minYear);
     setRangeEnd(maxYear);
-    setSelectedMilestoneId('hito-1997-traslado-la-una');
+    setSelectedMilestoneId(sortedMilestones[0].id);
   };
 
   // Navegación suave a secciones reales desde el encabezado
   const handleNavigateSection = (section: NavSectionId) => {
-    setActiveSection(section);
     const targetId = section === 'historia' ? 'nuestra-historia' : 'la-institucion';
     const el = document.getElementById(targetId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+      el.scrollIntoView();
     }
   };
 
@@ -228,15 +191,17 @@ export function App() {
 
   // Gestión de foco al abrir y cerrar modales
   const handleOpenFullStory = (triggerEl: HTMLElement | null) => {
-    lastTriggerRef.current = triggerEl;
+    storyTrigger.current = triggerEl;
     setIsFullStoryOpen(true);
   };
 
   const handleCloseFullStory = () => {
     setIsFullStoryOpen(false);
-    setTimeout(() => {
-      lastTriggerRef.current?.focus();
-    }, 20);
+    requestAnimationFrame(() => {
+      const trigger = storyTrigger.current;
+      if (trigger?.isConnected) trigger.focus();
+      else document.getElementById('story-details')?.focus();
+    });
   };
 
   const handleOpenMilestoneLightbox = (
@@ -244,20 +209,18 @@ export function App() {
     triggerEl: HTMLElement | null
   ) => {
     if (!selectedMilestone) return;
-    lastTriggerRef.current = triggerEl;
+    imageTrigger.current = triggerEl;
     setLightboxState({
       isOpen: true,
       mediaList: selectedMilestone.media,
       index: mediaIndex,
-      contextTitle: `${selectedMilestone.year} · ${selectedMilestone.shortTitle}`,
+      contextTitle: `${selectedMilestone.periodLabel} · ${selectedMilestone.shortTitle}`,
     });
   };
 
   const handleCloseLightbox = () => {
     setLightboxState((prev) => ({ ...prev, isOpen: false }));
-    setTimeout(() => {
-      lastTriggerRef.current?.focus();
-    }, 20);
+    requestAnimationFrame(() => imageTrigger.current?.focus());
   };
 
   const handleSelectMilestoneAndScrollTop = (milestoneId: string) => {
@@ -275,7 +238,7 @@ export function App() {
       ) {
         setSelectedSede('Todas las sedes');
       }
-      if (target.year < rangeStart || target.year > rangeEnd) {
+      if (target.years[1] < rangeStart || target.years[0] > rangeEnd) {
         setRangeStart(minYear);
         setRangeEnd(maxYear);
       }
@@ -296,7 +259,7 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-[#F4EFE4] text-[#132A1E] ${
+      className={`history-page min-h-screen flex flex-col ${
         activePlayback ? 'pb-20' : ''
       }`}
     >
@@ -311,53 +274,45 @@ export function App() {
         {/* Portada Editorial */}
         <HeroSection />
 
-        {/* Filtros por Categorías, Sede y Buscador */}
-        <FilterBar
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          selectedSede={selectedSede}
-          onSelectSede={setSelectedSede}
-          availableSedes={availableSedes}
-          totalVisible={visibleMilestones.length}
-          totalMilestones={sortedMilestones.length}
-        />
-
-        {/* Línea de Tiempo Horizontal (Escritorio) / Vertical (Móvil) */}
-        <TimelineSection
-          milestones={visibleMilestones}
-          selectedMilestoneId={selectedMilestone?.id || null}
-          onSelectMilestone={setSelectedMilestoneId}
-          onPrev={handlePrevMilestone}
-          onNext={handleNextMilestone}
-          hasPrev={hasPrev}
-          hasNext={hasNext}
-          onResetFilters={handleResetFilters}
-        />
-
-        {/* Panel de Detalle del Hito Seleccionado (con opción de escuchar relatos del hito) */}
-        <MilestoneDetailPanel
-          milestone={selectedMilestone}
-          onOpenFullStory={handleOpenFullStory}
-          onOpenLightbox={handleOpenMilestoneLightbox}
-          activePlayback={activePlayback}
-          isAudioPlaying={isAudioPlaying}
-          onPlayVoice={handlePlayVoice}
-          onTogglePlayPause={handleTogglePlayPause}
-        />
-
-        {/* Navegación Temporal Inferior (Scrubber de Rango de Años) */}
-        <TimeRangeControl
-          minYear={minYear}
-          maxYear={maxYear}
-          rangeStart={rangeStart}
-          rangeEnd={rangeEnd}
-          onChangeRange={(start, end) => {
-            setRangeStart(start);
-            setRangeEnd(end);
-          }}
-        />
+        <section className="history-width history-browser" aria-labelledby="timeline-title">
+          <FilterBar
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            selectedSede={selectedSede}
+            onSelectSede={setSelectedSede}
+            availableSedes={availableSedes}
+            minYear={minYear}
+            maxYear={maxYear}
+            rangeStart={rangeStart}
+            rangeEnd={rangeEnd}
+            onStartChange={setRangeStart}
+            onEndChange={setRangeEnd}
+            onResetFilters={handleResetFilters}
+            currentIndex={currentIndex}
+            totalVisible={visibleMilestones.length}
+          />
+          <TimelineSection
+            milestones={visibleMilestones}
+            currentIndex={currentIndex}
+            onSelectMilestone={setSelectedMilestoneId}
+            onResetFilters={handleResetFilters}
+          >
+            {selectedMilestone && (
+              <MilestoneDetailPanel
+                key={selectedMilestone.id}
+                milestone={selectedMilestone}
+                onOpenFullStory={handleOpenFullStory}
+                onOpenLightbox={handleOpenMilestoneLightbox}
+                activePlayback={activePlayback}
+                isAudioPlaying={isAudioPlaying}
+                onPlayVoice={handlePlayVoice}
+                onTogglePlayPause={handleTogglePlayPause}
+              />
+            )}
+          </TimelineSection>
+        </section>
 
         {/* Sección Real: La Institución y sus 6 Sedes */}
         <InstitutionSection

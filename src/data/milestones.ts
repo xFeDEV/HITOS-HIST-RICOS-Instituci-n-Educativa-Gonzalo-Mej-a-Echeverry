@@ -485,7 +485,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
       'Anteproyecto de investigación: "La Escuela como Tejido de Memoria Comunitaria en la I.E. Gonzalo Mejía Echeverry" (Gañán Morales, UTP, 2026, Cap. 2).',
       'Transcripciones de historia oral: Entrevistas CAÑ-APJAC-21 (Lanzita Palomino), CAÑ-DOC-12 (Gloria Nenfer García), AGR-AMF-G.17 (Flor Marina Ortiz) y AGR-EAMF-G18 (María Angélica Ramírez Ortiz).',
     ],
-    preferredPosition: 'top',
+    years: [1940, 1948],
+    theme: 'origins',
+    headline: 'Las primeras escuelas de las veredas',
+    intro: 'En Cañaveral y El Agrado, las primeras clases se dieron en casas de bahareque y fincas prestadas. Las familias organizaron mingas y bazares para levantar las escuelas.',
   },
   {
     id: 'hito-1960-nucleo-filobonito',
@@ -558,7 +561,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
       'Anteproyecto de investigación UTP (Gañán Morales, 2026, pp. 18–21).',
       'Transcripciones de entrevistas: NUC-DOC-G.09 (Milton Guillermo), NUCPRI-DOC-G.14 (Isabel Cristina Álvarez y Sandra Milena Segura), EGME-PJAC-G.20 (Alexis Suárez) y FIL-DOC-G02 (Martha Cecilia Montoya).',
     ],
-    preferredPosition: 'bottom',
+    years: [1960, 1969],
+    theme: 'farm',
+    headline: 'El Núcleo y Filobonito crecen entre cafetales',
+    intro: 'En 1960 nació el Núcleo Escolar de Altagracia con una granja para aprender a cultivar. En Filobonito, el Comité de Cafeteros construyó la escuela en un lote donado por Pío Durán.',
   },
   {
     id: 'hito-1967-fundacion-principal',
@@ -628,7 +634,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
       'Proyecto Educativo Institucional (PEI) de la Institución Educativa Gonzalo Mejía Echeverry (NIT 891408309-6).',
       'Transcripciones de entrevistas: PRI-DOC-G03 (Luis Fernando Orozco), NUC-MF-G.10 (Ana Rita Ramírez) y NUCPRI-DOC-G.14 (Isabel Cristina Álvarez).',
     ],
-    preferredPosition: 'top',
+    years: [1967, 1967],
+    theme: 'school',
+    headline: 'Altagracia abre las puertas a la secundaria',
+    intro: 'Al terminar la primaria, los jóvenes de las veredas necesitaban un lugar donde seguir estudiando. En 1967 la Asamblea Departamental aprobó la creación del colegio en el centro de Altagracia.',
   },
   {
     id: 'hito-1970-jazmin-sedes-registro',
@@ -640,7 +649,7 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
     sedes: ['Sede El Jazmín', 'Sede El Agrado'],
     verificationStatus: 'ejemplo',
     verificationNote:
-      'Contenido en proceso de validación documental: En la Tabla 2 del Anteproyecto UTP (2026), el año de creación de la Sede El Jazmín figura como «Sin registro aún». Se presenta aquí la reconstrucción oral preliminar junto con los registros fotográficos en sede.',
+      'Contenido en proceso de validación documental: En la Tabla 2 del Anteproyecto UTP (2026), el año de creación de la Sede El Jazmín figura como «Sin registro». Se presenta aquí la reconstrucción oral preliminar junto con los registros fotográficos en sede.',
     summary:
       'Reconstrucción preliminar en proceso de validación sobre la donación del predio de la Sede El Jazmín (c. 1965–1970), las antiguas sedes veredales hoy cerradas (Guadualito y Tinajas) y la llegada en 1970 de la maestra Amalia Rodríguez a El Agrado.',
     fullDescription: [
@@ -690,7 +699,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
       'Tabla 2: Características generales de las sedes (Anteproyecto UTP, Gañán Morales, 2026, p. 17: Sede El Jazmín registrada como "Sin registro").',
       'Transcripciones de entrevistas: DOC-SJ-G21 (Marinella Grisales Cardona), AGR-AMF-G.17 (Flor Marina Ortiz) y AGR-EAMF-G18 (María Angélica Ramírez Ortiz).',
     ],
-    preferredPosition: 'bottom',
+    years: [1965, 1970],
+    theme: 'village',
+    headline: 'Los recuerdos de El Jazmín y El Agrado',
+    intro: 'Los relatos sitúan la donación del terreno de El Jazmín entre 1965 y 1970 y recuerdan la llegada de la maestra Amalia Rodríguez a El Agrado. Estas fechas aún están por confirmar.',
   },
   {
     id: 'hito-1995-deporte-sabatina',
@@ -756,7 +768,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
     documentarySources: [
       'Transcripciones de entrevistas: PRI-DOC-G03 (Luis Fernando Orozco), NUCPRI-DOC-G.14 (Isabel Cristina Álvarez Morales), EGME-PJAC-G.20 (Alexis Suárez) y AGR-EAMF-G18 (María Angélica Ramírez Ortiz).',
     ],
-    preferredPosition: 'top',
+    years: [1994, 1996],
+    theme: 'sports',
+    headline: 'Triunfos deportivos y clases los sábados',
+    intro: 'En 1995 el colegio se destacó en los Juegos Intercolegiados. Por esos años, el trabajo voluntario de los docentes hizo posible estudiar el bachillerato los sábados.',
   },
   {
     id: 'hito-1997-traslado-la-una',
@@ -818,7 +833,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
       'Anteproyecto de investigación UTP: "Hitos Históricos de las Sedes del Gonzalo Mejía Echeverry" (Gañán Morales, 2026, pp. 17–18).',
       'Transcripciones de entrevistas: PRI-DOC-G03 (Luis Fernando Orozco), NUC-MF-G.10 (Ana Rita Ramírez) y PRI-EST-11A-G.06 (Juliana Franco).',
     ],
-    preferredPosition: 'bottom',
+    years: [1994, 1997],
+    theme: 'move',
+    headline: 'El colegio se traslada a La Una',
+    intro: 'En 1997, estudiantes y docentes llevaron sus sillas a la nueva sede en la vereda La Una. Algunos vecinos recuerdan el traslado ligado al terremoto que ocurrió dos años después.',
   },
   {
     id: 'hito-1999-terremoto-eje-cafetero',
@@ -886,7 +904,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
       'Anteproyecto de investigación UTP: Sección 3.2 "Huellas del Tiempo: El terremoto de 1999" (Gañán Morales, 2026, pp. 27–28).',
       'Transcripciones de entrevistas: NUC-DOC-G.09 (Milton Guillermo), NUCPRI-DOC-G.14 (Isabel Cristina Álvarez y Sandra Milena Segura), CAÑ-DOC-12 (Gloria Nenfer García) y NUC-MF-G.10 (Ana Rita Ramírez).',
     ],
-    preferredPosition: 'top',
+    years: [1999, 1999],
+    theme: 'quake',
+    headline: 'Las escuelas se reconstruyen tras el sismo',
+    intro: 'El terremoto del Eje Cafetero destruyó aulas en Cañaveral y afectó gravemente al Núcleo Escolar. En los relatos de la comunidad, el sismo marca un antes y un después en la vida escolar.',
   },
   {
     id: 'hito-2002-fusion-sedes',
@@ -951,7 +972,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
       'Anteproyecto de investigación UTP (Gañán Morales, 2026, pp. 19–24).',
       'Transcripciones de entrevistas: NUC-DOC-G.09 (Milton Guillermo), AGR-EAMF-G18 (María Angélica Ramírez Ortiz), FIL-DOC-G02 (Martha Cecilia Montoya) y CAÑ-DOC-12 (Gloria Nenfer García).',
     ],
-    preferredPosition: 'bottom',
+    years: [2002, 2017],
+    theme: 'union',
+    headline: 'Las escuelas rurales se unen al colegio',
+    intro: 'El Núcleo inició la integración en 2002. Durante los siguientes quince años se sumaron otras escuelas rurales, mientras las familias se organizaron para defender sus sedes.',
   },
   {
     id: 'hito-2024-agroecologia-memoria',
@@ -1027,7 +1051,10 @@ export const MILESTONES_DATA: HistoricalMilestone[] = [
       'Proyecto Educativo Institucional (PEI) actualizado (Modalidad Agroecológica y Sistema Agrocafetalero, 2024).',
       'Transcripciones de entrevistas: RECGME15, PRI-DOC-G.13 (Diana María Gil), CAÑ-DOC-12 (Gloria Nenfer García), DOC-SJ-G21 (Marinella Grisales) y PRI-EST-11A-G.07 (Victor Gonzales G.).',
     ],
-    preferredPosition: 'top',
+    years: [2015, 2026],
+    theme: 'future',
+    headline: 'El campo se convierte en aula',
+    intro: 'Las huertas, el café y las Aulas Vivas acercan la enseñanza al trabajo de las familias campesinas. La comunidad también recoge los relatos que dan vida a esta línea de tiempo.',
   },
 ];
 

@@ -28,11 +28,11 @@ export interface OralTestimony {
 
 export interface HistoricalMilestone {
   id: string;
-  /** Año numérico principal para ordenamiento y filtro de rango temporal (ej. 1948, 1960, 1967...) */
+  /** Año de referencia para ordenar hitos con periodos superpuestos */
   year: number;
   /** Etiqueta visible de fecha o periodo (ej. "1940 – 1948", "1960", "25 de enero de 1999") */
   periodLabel: string;
-  /** Título breve para la tarjeta en la línea de tiempo (como en la referencia visual) */
+  /** Título breve del botón de la línea de tiempo */
   shortTitle: string;
   /** Título editorial completo para el panel de detalle y modal */
   title: string;
@@ -56,8 +56,12 @@ export interface HistoricalMilestone {
   media: MilestoneMedia[];
   /** Fuentes documentales y orales que respaldan el hito */
   documentarySources: string[];
-  /** Posición sugerida en la línea de tiempo horizontal ('top' | 'bottom') antes de alternancia dinámica */
-  preferredPosition?: 'top' | 'bottom';
+  /** Intervalo inclusivo para filtrar por cualquier año del periodo. */
+  years: [number, number];
+  /** Encabezado de la ficha y motivo del botón en el recorrido. */
+  headline: string;
+  intro: string;
+  theme: 'origins' | 'farm' | 'school' | 'village' | 'sports' | 'move' | 'quake' | 'union' | 'future';
 }
 
 export interface SedeInfo {

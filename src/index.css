@@ -27,7 +27,7 @@
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     min-height: 100vh;
     background-color: #F4EFE4;
     background-image: 
@@ -47,16 +47,6 @@
 
 .font-sans-ui {
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-/* Clean scroll container without intrusive scrollbar track */
-.timeline-scroll {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.timeline-scroll::-webkit-scrollbar {
-  display: none;
 }
 
 /* Reduced motion support */

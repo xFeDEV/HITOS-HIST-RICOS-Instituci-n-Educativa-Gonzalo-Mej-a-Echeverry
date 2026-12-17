@@ -1,14 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  X,
-  ChevronLeft,
-  ChevronRight,
-  ZoomIn,
-  ZoomOut,
-  CheckCircle2,
-  Info,
-} from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { MilestoneMedia } from '../types/timeline';
+import { useModalDialog } from './useModalDialog';
 
 interface MediaLightboxModalProps {
   mediaList: MilestoneMedia[];
@@ -18,211 +11,155 @@ interface MediaLightboxModalProps {
   contextTitle?: string;
 }
 
-export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
+export function MediaLightboxModal(props: MediaLightboxModalProps) {
+  if (!props.isOpen || !props.mediaList.length) return null;
+  return <ImageViewer key={props.initialIndex} {...props} />;
+}
+
+function ImageViewer({
   mediaList,
   initialIndex,
   isOpen,
   onClose,
   contextTitle,
-}) => {
+}: MediaLightboxModalProps) {
+  const dialog = useModalDialog(isOpen, onClose);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const [isZoomed, setIsZoomed] = useState(false);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const activeThumb = useRef<HTMLButtonElement>(null);
+  const item = mediaList[currentIndex];
+  const count = mediaList.length;
 
-  useEffect(() => {
-    setCurrentIndex(initialIndex);
-    setIsZoomed(false);
-  }, [initialIndex, isOpen]);
+  useLayoutEffect(() => {
+    const frame = stage.current;
+    if (!frame) return;
+    frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
+    frame.scrollTop = (frame.scrollHeight - frame.clientHeight) / 2;
+  }, [zoomed, currentIndex]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    closeButtonRef.current?.focus();
+  useLayoutEffect(() => {
+    activeThumb.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [currentIndex]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === 'ArrowLeft' && mediaList.length > 1) {
-        e.preventDefault();
-        setIsZoomed(false);
-        setCurrentIndex((prev) =>
-          prev === 0 ? mediaList.length - 1 : prev - 1
-        );
-      } else if (e.key === 'ArrowRight' && mediaList.length > 1) {
-        e.preventDefault();
-        setIsZoomed(false);
-        setCurrentIndex((prev) =>
-          prev === mediaList.length - 1 ? 0 : prev + 1
-        );
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, mediaList.length, onClose]);
+  function selectImage(index: number) {
+    setZoomed(false);
+    setCurrentIndex((index + count) % count);
+  }
 
-  if (!isOpen || mediaList.length === 0) return null;
-
-  const currentItem = mediaList[currentIndex] || mediaList[0];
+  function toggleZoom() {
+    setZoomed((value) => !value);
+  }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#0A1F15]/85 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Visor de imágenes: ${currentItem.title}`}
-      onClick={onClose}
+    <dialog
+      {...dialog}
+      aria-label="Visor de imágenes"
+      className="m-auto w-full max-w-5xl max-h-[95dvh] overflow-hidden rounded-2xl bg-[#fffdf7] text-[#104e46] shadow-2xl backdrop:bg-[#082e2b]/80 backdrop:backdrop-blur-xs [&_button]:cursor-pointer"
+      onKeyDown={(event) => {
+        if (count < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        selectImage(currentIndex + (event.key === 'ArrowLeft' ? -1 : 1));
+      }}
     >
-      <div
-        className="relative w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl bg-[#FAF7F0] border-2 border-[#C59B38] shadow-2xl overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header Bar */}
-        <div className="flex items-center justify-between gap-4 px-4 sm:px-6 py-3 bg-[#F4EFE4] border-b border-[#C7BFA8]">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
-            {currentItem.isRealProjectAsset ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#113826] text-[#FAF7F0] text-xs font-medium">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#E8D49B]" />
-                {currentItem.assetTypeLabel}
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#C59B38]/25 text-[#6E4F0B] border border-[#C59B38] text-xs font-medium">
-                <Info className="w-3.5 h-3.5 text-[#9E7820]" />
-                {currentItem.assetTypeLabel}
-              </span>
-            )}
-            {contextTitle && (
-              <span className="text-xs text-[#4A524C] truncate hidden sm:inline">
-                · {contextTitle}
-              </span>
-            )}
-          </div>
+      <div className="flex h-[92dvh] max-h-[960px] flex-col">
+        <header className="flex shrink-0 items-center gap-2 px-3 py-1.5 text-sm font-semibold sm:px-5">
+          <span className="shrink-0 tabular-nums" aria-live="polite">
+            Imagen {currentIndex + 1} de {count}
+          </span>
+          <span className="ml-2 hidden truncate border-l border-[#104e46]/20 pl-4 font-normal sm:block">
+            {contextTitle}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar visor de imágenes"
+            className="order-last grid size-11 shrink-0 place-items-center rounded-full bg-[#104e46]/5 hover:bg-[#104e46]/15"
+          >
+            <X size={20} />
+          </button>
+          <button
+            type="button"
+            onClick={toggleZoom}
+            className="ml-auto flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-2 hover:bg-[#104e46]/10 sm:px-4"
+          >
+            {zoomed ? <ZoomOut size={18} /> : <ZoomIn size={18} />}
+            {zoomed ? 'Ajustar' : 'Ampliar'}
+          </button>
+        </header>
 
-          <div className="flex items-center gap-2 shrink-0">
+        <div className="relative min-h-0 flex-1 bg-[#0c2825]">
+          <div ref={stage} className="size-full overflow-auto overscroll-contain">
             <button
               type="button"
-              onClick={() => setIsZoomed((z) => !z)}
-              aria-label={isZoomed ? 'Reducir zoom' : 'Ampliar zoom'}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#8E8778] bg-[#FAF7F0] hover:bg-[#113826] text-[#113826] hover:text-[#FAF7F0] text-xs font-medium transition-colors cursor-pointer"
+              onClick={toggleZoom}
+              aria-label={zoomed ? 'Ajustar imagen' : 'Ampliar imagen'}
+              className={`block outline-offset-[-3px] focus-visible:outline-white ${
+                zoomed ? 'size-[200%] cursor-zoom-out!' : 'size-full cursor-zoom-in!'
+              }`}
             >
-              {isZoomed ? (
-                <>
-                  <ZoomOut className="w-4 h-4" />
-                  <span className="hidden sm:inline">Ajustar</span>
-                </>
-              ) : (
-                <>
-                  <ZoomIn className="w-4 h-4" />
-                  <span className="hidden sm:inline">Ampliar</span>
-                </>
-              )}
-            </button>
-
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={onClose}
-              aria-label="Cerrar visor de imágenes (Escape)"
-              className="w-8 h-8 rounded-full border border-[#8E8778] bg-[#FAF7F0] hover:bg-[#113826] text-[#113826] hover:text-[#FAF7F0] flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B38]"
-            >
-              <X className="w-4 h-4" />
+              <img src={item.url} alt={item.alt} className="size-full object-contain" />
             </button>
           </div>
-        </div>
-
-        {/* Image Stage */}
-        <div className="relative flex-1 bg-[#182820] flex items-center justify-center overflow-auto min-h-[280px] max-h-[62vh] p-4">
-          <img
-            src={currentItem.url}
-            alt={currentItem.alt}
-            onClick={() => setIsZoomed((z) => !z)}
-            className={`transition-transform duration-200 rounded shadow-md ${
-              isZoomed
-                ? 'scale-150 cursor-zoom-out max-w-none'
-                : 'max-h-[56vh] w-auto object-contain cursor-zoom-in'
-            }`}
-          />
-
-          {mediaList.length > 1 && (
+          {count > 1 && (
             <>
               <button
                 type="button"
-                onClick={() => {
-                  setIsZoomed(false);
-                  setCurrentIndex((prev) =>
-                    prev === 0 ? mediaList.length - 1 : prev - 1
-                  );
-                }}
+                onClick={() => selectImage(currentIndex - 1)}
                 aria-label="Imagen anterior"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FAF7F0]/90 hover:bg-[#C59B38] text-[#113826] flex items-center justify-center shadow-md transition-colors cursor-pointer"
+                className="absolute top-1/2 left-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/50 text-white hover:bg-black/75 sm:left-4"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft size={24} />
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setIsZoomed(false);
-                  setCurrentIndex((prev) =>
-                    prev === mediaList.length - 1 ? 0 : prev + 1
-                  );
-                }}
+                onClick={() => selectImage(currentIndex + 1)}
                 aria-label="Siguiente imagen"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#FAF7F0]/90 hover:bg-[#C59B38] text-[#113826] flex items-center justify-center shadow-md transition-colors cursor-pointer"
+                className="absolute top-1/2 right-2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-black/50 text-white hover:bg-black/75 sm:right-4"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight size={24} />
               </button>
             </>
           )}
         </div>
 
-        {/* Caption & Thumbnail Strip */}
-        <div className="p-4 sm:px-6 bg-[#FAF7F0] border-t border-[#C7BFA8]">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1 max-w-3xl">
-              <div className="flex items-center gap-2">
-                <h3 className="font-serif-display text-lg font-bold text-[#113826]">
-                  {currentItem.title}
-                </h3>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#EFE9DA] text-[#3D4A41]">
-                  {currentItem.yearOrPeriod}
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-[#2B3930] leading-relaxed">
-                {currentItem.caption}
-              </p>
-              <p className="text-[11.5px] text-[#5A625C]">
-                <strong>Fuente documental:</strong> {currentItem.source}
-              </p>
-            </div>
-
-            {mediaList.length > 1 && (
-              <div className="flex items-center gap-2 shrink-0 overflow-x-auto py-1">
-                {mediaList.map((item, idx) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setIsZoomed(false);
-                      setCurrentIndex(idx);
-                    }}
-                    aria-label={`Seleccionar imagen ${idx + 1}: ${item.title}`}
-                    className={`w-16 h-11 rounded-md overflow-hidden border transition-all shrink-0 cursor-pointer ${
-                      idx === currentIndex
-                        ? 'border-2 border-[#C59B38] ring-2 ring-[#C59B38]/40 scale-105'
-                        : 'border-[#C7BFA8] opacity-65 hover:opacity-100'
-                    }`}
-                  >
-                    <img
-                      src={item.url}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
+        {count > 1 && (
+          <div className="flex shrink-0 gap-2 overflow-x-auto overscroll-contain p-3 [@media(max-height:500px)]:hidden">
+            {mediaList.map((image, index) => (
+              <button
+                key={image.id}
+                type="button"
+                ref={index === currentIndex ? activeThumb : null}
+                onClick={() => selectImage(index)}
+                aria-current={index === currentIndex}
+                aria-label={`Imagen ${index + 1}: ${image.title}`}
+                className="h-11 w-16 shrink-0 overflow-hidden rounded-lg opacity-65 first:ml-auto last:mr-auto hover:opacity-100 aria-current:opacity-100 aria-current:ring-2 aria-current:ring-[#ae4729] aria-current:ring-offset-2"
+              >
+                <img src={image.url} alt="" className="size-full object-cover" />
+              </button>
+            ))}
           </div>
+        )}
+
+        <div
+          key={item.id}
+          className="max-h-[30dvh] shrink-0 space-y-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-4 text-sm sm:px-6"
+          tabIndex={0}
+          aria-label="Información de la imagen"
+          role="region"
+        >
+          <p className="text-xs font-semibold text-[#a34429]">
+            {item.assetTypeLabel} · {item.yearOrPeriod}
+          </p>
+          <h2 className="font-serif-display text-lg font-bold leading-tight sm:text-xl">
+            {item.title}
+          </h2>
+          <p className="text-[#25413b]">{item.caption}</p>
+          <p className="text-xs text-[#52675f]">
+            <strong>Fuente</strong> · {item.source}
+          </p>
         </div>
       </div>
-    </div>
+    </dialog>
   );
-};
+}

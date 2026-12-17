@@ -1,5 +1,5 @@
-import React from 'react';
-import { Search, X } from 'lucide-react';
+import { useState } from 'react';
+import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { MilestoneCategory } from '../types/timeline';
 
 export type FilterCategoryOption = 'Todos' | MilestoneCategory;
@@ -12,110 +12,96 @@ interface FilterBarProps {
   selectedSede: string;
   onSelectSede: (sede: string) => void;
   availableSedes: string[];
+  minYear: number;
+  maxYear: number;
+  rangeStart: number;
+  rangeEnd: number;
+  onStartChange: (year: number) => void;
+  onEndChange: (year: number) => void;
+  onResetFilters: () => void;
+  currentIndex: number;
   totalVisible: number;
-  totalMilestones: number;
 }
 
-const CATEGORIES: FilterCategoryOption[] = [
-  'Todos',
-  'Institución',
-  'Comunidad',
-  'Logros',
-];
+export function FilterBar({
+  selectedCategory, onSelectCategory, searchQuery, onSearchChange,
+  selectedSede, onSelectSede, availableSedes, minYear, maxYear,
+  rangeStart, rangeEnd, onStartChange, onEndChange, onResetFilters,
+  currentIndex, totalVisible,
+}: FilterBarProps) {
+  const [expanded, setExpanded] = useState(false);
+  const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i);
+  const filters = [
+    selectedCategory !== 'Todos' && selectedCategory,
+    selectedSede !== 'Todas las sedes' && selectedSede,
+    (rangeStart !== minYear || rangeEnd !== maxYear) && `${rangeStart}–${rangeEnd}`,
+  ].filter(Boolean);
 
-export const FilterBar: React.FC<FilterBarProps> = ({
-  selectedCategory,
-  onSelectCategory,
-  searchQuery,
-  onSearchChange,
-  selectedSede,
-  onSelectSede,
-  availableSedes,
-}) => {
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-8 pt-3.5 pb-1.5">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-        {/* Category Pills + Optional Sede Filter */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5" role="group" aria-label="Filtrar hitos por categoría">
-          {CATEGORIES.map((category) => {
-            const isActive = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => onSelectCategory(category)}
-                aria-pressed={isActive}
-                className={`px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-[14.5px] font-medium transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B38] ${
-                  isActive
-                    ? 'bg-[#113826] text-[#FAF7F0] border border-[#113826] shadow-xs'
-                    : 'bg-[#FAF7F0]/60 text-[#1A2E22] border border-[#8E8778] hover:border-[#113826] hover:bg-[#FAF7F0]'
-                }`}
-              >
-                {category}
-              </button>
-            );
-          })}
-
-          {/* Selector discreto por sede rural */}
-          <div className="relative ml-0 sm:ml-1">
-            <label htmlFor="sede-filter" className="sr-only">
-              Filtrar por sede educativa
-            </label>
-            <select
-              id="sede-filter"
-              value={selectedSede}
-              onChange={(e) => onSelectSede(e.target.value)}
-              className={`appearance-none pl-3.5 pr-8 py-1.5 rounded-full text-xs sm:text-[13.5px] font-medium border transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C59B38] ${
-                selectedSede !== 'Todas las sedes'
-                  ? 'bg-[#C59B38]/20 text-[#113826] border-[#C59B38] font-semibold'
-                  : 'bg-[#FAF7F0]/60 text-[#3D4A41] border-[#ADA696] hover:border-[#113826]'
-              }`}
-            >
-              <option value="Todas las sedes">Todas las sedes (6)</option>
-              {availableSedes.map((sede) => (
-                <option key={sede} value={sede}>
-                  {sede}
-                </option>
-              ))}
-            </select>
-            <span
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-[#3D4A41]"
-              aria-hidden="true"
-            >
-              ▼
-            </span>
-          </div>
-        </div>
-
-        {/* Search Input */}
-        <div className="relative w-full md:w-[290px] lg:w-[320px]">
-          <label htmlFor="milestone-search" className="sr-only">
-            Buscar un hito por título, descripción o año
-          </label>
-          <Search
-            className="w-4 h-4 text-[#5A625C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
+    <>
+      <div className="history-toolbar">
+        <h2 className="font-serif-display" id="timeline-title">Línea de tiempo</h2>
+        <span className="history-counter">
+          {totalVisible ? `Hito ${currentIndex + 1} de ${totalVisible}` : 'Sin resultados'}
+        </span>
+        <label className="history-search">
+          <Search size={17} aria-hidden="true" />
           <input
-            id="milestone-search"
             type="search"
+            id="milestone-search"
+            placeholder="Buscar hito o año"
+            aria-label="Buscar un hito o año"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Buscar un hito"
-            className="w-full pl-9 pr-8 py-1.5 rounded-lg bg-[#FAF7F0]/85 border border-[#8E8778] focus:border-[#113826] text-sm text-[#132A1E] placeholder:text-[#636E66] focus:outline-none focus:ring-2 focus:ring-[#C59B38]/50 transition-all"
           />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              aria-label="Limpiar búsqueda"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#636E66] hover:text-[#113826] rounded-full cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        </label>
+        <button
+          className="history-button filter-toggle"
+          aria-expanded={expanded}
+          aria-controls="history-filters"
+          onClick={() => setExpanded(!expanded)}
+        >
+          <SlidersHorizontal size={17} aria-hidden="true" />
+          Filtros {filters.length > 0 && `(${filters.length})`}
+        </button>
       </div>
-    </div>
+
+      <div id="history-filters" hidden={!expanded} className="history-filters">
+        <label>
+          Categoría
+          <select value={selectedCategory} onChange={(e) => onSelectCategory(e.target.value as FilterCategoryOption)}>
+            <option value="Todos">Todas las categorías</option>
+            <option>Institución</option>
+            <option>Comunidad</option>
+            <option>Logros</option>
+          </select>
+        </label>
+        <label>
+          Sede
+          <select id="sede-filter" value={selectedSede} onChange={(e) => onSelectSede(e.target.value)}>
+            <option>Todas las sedes</option>
+            {availableSedes.map((sede) => <option key={sede}>{sede}</option>)}
+          </select>
+        </label>
+        <label>
+          Desde
+          <select value={rangeStart} onChange={(e) => onStartChange(Number(e.target.value))}>
+            {years.filter((y) => y <= rangeEnd).map((y) => <option key={y}>{y}</option>)}
+          </select>
+        </label>
+        <label>
+          Hasta
+          <select value={rangeEnd} onChange={(e) => onEndChange(Number(e.target.value))}>
+            {years.filter((y) => y >= rangeStart).map((y) => <option key={y}>{y}</option>)}
+          </select>
+        </label>
+      </div>
+      {(filters.length > 0 || searchQuery) && (
+        <div className="history-reset">
+          {!expanded && filters.length > 0 && <span>{filters.join(' · ')}</span>}
+          <button onClick={onResetFilters}><X size={15} aria-hidden="true" /> Limpiar filtros</button>
+        </div>
+      )}
+    </>
   );
-};
+}
