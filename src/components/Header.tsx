@@ -1,9 +1,6 @@
 import React from 'react';
 
-export type NavSectionId =
-  | 'historia'
-  | 'voces'
-  | 'institucion';
+export type NavSectionId = 'historia' | 'institucion';
 
 interface HeaderProps {
   activeSection: NavSectionId;
@@ -16,7 +13,6 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const navItems: { id: NavSectionId; label: string; href: string }[] = [
     { id: 'historia', label: 'Nuestra historia', href: '#nuestra-historia' },
-    { id: 'voces', label: 'Voces y Forjadores', href: '#voces-forjadores' },
     { id: 'institucion', label: 'La institución', href: '#la-institucion' },
   ];
 

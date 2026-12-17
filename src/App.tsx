@@ -8,7 +8,6 @@ import { FilterBar, FilterCategoryOption } from './components/FilterBar';
 import { TimelineSection } from './components/TimelineSection';
 import { MilestoneDetailPanel } from './components/MilestoneDetailPanel';
 import { TimeRangeControl } from './components/TimeRangeControl';
-import { VocesMaestrosLideresSection } from './components/VocesMaestrosLideresSection';
 import { InstitutionSection } from './components/InstitutionSection';
 import { FullStoryModal } from './components/FullStoryModal';
 import { MediaLightboxModal } from './components/MediaLightboxModal';
@@ -40,7 +39,6 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [rangeStart, setRangeStart] = useState<number>(minYear);
   const [rangeEnd, setRangeEnd] = useState<number>(maxYear);
-  const [showOnlyVerified, setShowOnlyVerified] = useState<boolean>(false);
 
   // Hito seleccionado (por defecto el hito central de 1997 "Nuevos caminos para aprender")
   const [selectedMilestoneId, setSelectedMilestoneId] = useState<string | null>(
@@ -77,27 +75,11 @@ export function App() {
     return Array.from(set);
   }, [sortedMilestones]);
 
-  // Contadores de verificación
-  const verifiedCount = useMemo(
-    () =>
-      sortedMilestones.filter((m) => m.verificationStatus === 'verificado')
-        .length,
-    [sortedMilestones]
-  );
-  const exampleCount = useMemo(
-    () =>
-      sortedMilestones.filter((m) => m.verificationStatus === 'ejemplo').length,
-    [sortedMilestones]
-  );
-
-  // Filtrado sincronizado de hitos (categoría + sede + buscador + rango de años + verificación)
+  // Filtrado sincronizado de hitos (categoría + sede + buscador + rango de años)
   const visibleMilestones = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
     return sortedMilestones.filter((m) => {
-      if (showOnlyVerified && m.verificationStatus !== 'verificado') {
-        return false;
-      }
       if (selectedCategory !== 'Todos' && m.category !== selectedCategory) {
         return false;
       }
@@ -137,7 +119,6 @@ export function App() {
     });
   }, [
     sortedMilestones,
-    showOnlyVerified,
     selectedCategory,
     selectedSede,
     rangeStart,
@@ -194,19 +175,13 @@ export function App() {
     setSearchQuery('');
     setRangeStart(minYear);
     setRangeEnd(maxYear);
-    setShowOnlyVerified(false);
     setSelectedMilestoneId('hito-1997-traslado-la-una');
   };
 
   // Navegación suave a secciones reales desde el encabezado
   const handleNavigateSection = (section: NavSectionId) => {
     setActiveSection(section);
-    const targetId =
-      section === 'historia'
-        ? 'nuestra-historia'
-        : section === 'voces'
-        ? 'voces-forjadores'
-        : 'la-institucion';
+    const targetId = section === 'historia' ? 'nuestra-historia' : 'la-institucion';
     const el = document.getElementById(targetId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -288,9 +263,6 @@ export function App() {
   const handleSelectMilestoneAndScrollTop = (milestoneId: string) => {
     const target = sortedMilestones.find((m) => m.id === milestoneId);
     if (target) {
-      if (target.verificationStatus === 'ejemplo' && showOnlyVerified) {
-        setShowOnlyVerified(false);
-      }
       if (
         selectedCategory !== 'Todos' &&
         target.category !== selectedCategory
@@ -318,7 +290,6 @@ export function App() {
     setSearchQuery('');
     setRangeStart(minYear);
     setRangeEnd(maxYear);
-    setShowOnlyVerified(false);
     setSelectedSede(sedeName);
     handleNavigateSection('historia');
   };
@@ -338,12 +309,7 @@ export function App() {
       {/* Contenido Principal */}
       <main id="nuestra-historia" className="flex-1">
         {/* Portada Editorial */}
-        <HeroSection
-          verifiedCount={verifiedCount}
-          exampleCount={exampleCount}
-          showOnlyVerified={showOnlyVerified}
-          onToggleOnlyVerified={() => setShowOnlyVerified((v) => !v)}
-        />
+        <HeroSection />
 
         {/* Filtros por Categorías, Sede y Buscador */}
         <FilterBar
@@ -391,15 +357,6 @@ export function App() {
             setRangeStart(start);
             setRangeEnd(end);
           }}
-        />
-
-        {/* NUEVA SECCIÓN: Galería de Voces, Maestros y Líderes que Forjaron la Institución */}
-        <VocesMaestrosLideresSection
-          activePlayback={activePlayback}
-          isAudioPlaying={isAudioPlaying}
-          onPlayVoice={handlePlayVoice}
-          onTogglePlayPause={handleTogglePlayPause}
-          onNavigateToMilestone={handleSelectMilestoneAndScrollTop}
         />
 
         {/* Sección Real: La Institución y sus 6 Sedes */}

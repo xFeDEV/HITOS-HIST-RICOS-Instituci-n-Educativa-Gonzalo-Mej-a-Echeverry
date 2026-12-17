@@ -4,7 +4,6 @@ import {
   Sprout,
   School,
   Users,
-  BookOpen,
   ArrowUpRight,
   FileCode2,
 } from 'lucide-react';
@@ -178,13 +177,6 @@ export const InstitutionSection: React.FC<InstitutionSectionProps> = ({
               <span className="text-xs text-[#4A524C]">
                 Investigación UTP · Licenciatura en Etnoeducación (2026)
               </span>
-              <a
-                href="#voces-forjadores"
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#113826] hover:text-[#9E7820] cursor-pointer"
-              >
-                <span>Ver testimonios orales</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
         </div>
@@ -312,14 +304,6 @@ export const InstitutionSection: React.FC<InstitutionSectionProps> = ({
               </p>
             </div>
           </div>
-
-          <a
-            href="#voces-forjadores"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#113826] hover:bg-[#1D4D37] text-[#FAF7F0] text-xs sm:text-sm font-medium transition-colors shrink-0 cursor-pointer"
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>Explorar testimonios y forjadores</span>
-          </a>
         </div>
       </div>
     </section>
